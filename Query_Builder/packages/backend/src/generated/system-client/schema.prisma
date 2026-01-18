@@ -1,0 +1,149 @@
+// System Database Schema - Stores application metadata, users, roles, and logs
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/system-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("SYSTEM_DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  firstName String
+  lastName  String
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+
+  users       User[]
+  permissions Permission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id         String           @id @default(cuid())
+  roleId     String
+  role       Role             @relation(fields: [roleId], references: [id])
+  tableName  String
+  columnName String?
+  action     PermissionAction
+  createdAt  DateTime         @default(now())
+
+  @@unique([roleId, tableName, columnName, action])
+  @@map("permissions")
+}
+
+model SavedQuery {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  queryJson   Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("saved_queries")
+}
+
+model QueryLog {
+  id            String   @id @default(cuid())
+  queryJson     Json
+  executionTime Int
+  rowCount      Int
+  success       Boolean
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+
+  @@map("query_logs")
+}
+
+model Export {
+  id          String       @id @default(cuid())
+  format      ExportFormat
+  rowCount    Int
+  fileSize    Int
+  downloadUrl String?
+  expiresAt   DateTime
+  createdAt   DateTime     @default(now())
+
+  @@map("exports")
+}
+
+model QBTable {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  displayName String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  columns             QBColumn[]
+  relationships       QBRelationship[] @relation("FromTable")
+  targetRelationships QBRelationship[] @relation("ToTable")
+
+  @@map("qb_tables")
+}
+
+model QBColumn {
+  id           String   @id @default(cuid())
+  tableId      String
+  table        QBTable  @relation(fields: [tableId], references: [id])
+  name         String
+  displayName  String
+  dataType     String
+  isNullable   Boolean
+  isPrimaryKey Boolean  @default(false)
+  isForeignKey Boolean  @default(false)
+  description  String?
+  createdAt    DateTime @default(now())
+
+  @@unique([tableId, name])
+  @@map("qb_columns")
+}
+
+model QBRelationship {
+  id               String           @id @default(cuid())
+  fromTableId      String
+  fromTable        QBTable          @relation("FromTable", fields: [fromTableId], references: [id])
+  toTableId        String
+  toTable          QBTable          @relation("ToTable", fields: [toTableId], references: [id])
+  fromColumn       String
+  toColumn         String
+  relationshipType RelationshipType
+  createdAt        DateTime         @default(now())
+
+  @@unique([fromTableId, toTableId, fromColumn, toColumn])
+  @@map("qb_relationships")
+}
+
+enum PermissionAction {
+  READ
+  EXPORT
+}
+
+enum ExportFormat {
+  CSV
+  XLSX
+}
+
+enum RelationshipType {
+  ONE_TO_ONE
+  ONE_TO_MANY
+  MANY_TO_ONE
+  MANY_TO_MANY
+}

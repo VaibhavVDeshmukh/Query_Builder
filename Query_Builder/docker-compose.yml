@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  system-db:
+    image: postgres:15-alpine
+    container_name: query-builder-system-db
+    environment:
+      POSTGRES_DB: query_builder_system
+      POSTGRES_USER: qb_user
+      POSTGRES_PASSWORD: qb_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - system_db_data:/var/lib/postgresql/data
+      - ./docker/init-system-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - query-builder-network
+
+  client-db:
+    image: postgres:15-alpine
+    container_name: query-builder-client-db
+    environment:
+      POSTGRES_DB: query_builder_client
+      POSTGRES_USER: qb_user
+      POSTGRES_PASSWORD: qb_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - client_db_data:/var/lib/postgresql/data
+      - ./docker/init-client-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - query-builder-network
+
+  test-system-db:
+    image: postgres:15-alpine
+    container_name: query-builder-test-system-db
+    environment:
+      POSTGRES_DB: query_builder_system_test
+      POSTGRES_USER: qb_test_user
+      POSTGRES_PASSWORD: qb_test_password
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./docker/init-system-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - query-builder-network
+    profiles:
+      - test
+
+  test-client-db:
+    image: postgres:15-alpine
+    container_name: query-builder-test-client-db
+    environment:
+      POSTGRES_DB: query_builder_client_test
+      POSTGRES_USER: qb_test_user
+      POSTGRES_PASSWORD: qb_test_password
+    ports:
+      - "5435:5432"
+    volumes:
+      - ./docker/init-client-db.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - query-builder-network
+    profiles:
+      - test
+
+volumes:
+  system_db_data:
+  client_db_data:
+
+networks:
+  query-builder-network:
+    driver: bridge

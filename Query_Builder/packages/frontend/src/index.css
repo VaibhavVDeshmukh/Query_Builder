@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+/* React Query Builder Custom Styles */
+.query-builder-tailwind .queryBuilder {
+  @apply font-sans;
+}
+
+.query-builder-tailwind .ruleGroup {
+  @apply border border-gray-200 rounded-lg p-4 bg-gray-50 mb-2;
+}
+
+.query-builder-tailwind .ruleGroup-header {
+  @apply mb-3;
+}
+
+.query-builder-tailwind .rule {
+  @apply flex items-center space-x-2 p-3 bg-white rounded-md border border-gray-200 mb-2;
+}
+
+.query-builder-tailwind .rule-fields,
+.query-builder-tailwind .rule-operators,
+.query-builder-tailwind .rule-value {
+  @apply px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
+
+.query-builder-tailwind .rule-fields {
+  @apply min-w-32;
+}
+
+.query-builder-tailwind .rule-value {
+  @apply flex-1;
+}
+
+.query-builder-tailwind .ruleGroup-combinators {
+  @apply px-3 py-2 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
+
+.query-builder-tailwind .ruleGroup-addRule,
+.query-builder-tailwind .ruleGroup-addGroup {
+  @apply px-3 py-2 bg-blue-500 text-white rounded-md text-sm hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors;
+}
+
+.query-builder-tailwind .ruleGroup-addGroup {
+  @apply bg-green-500 hover:bg-green-600 focus:ring-green-500;
+}
+
+.query-builder-tailwind .rule-remove,
+.query-builder-tailwind .ruleGroup-remove {
+  @apply px-3 py-2 bg-red-500 text-white rounded-md text-sm hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors;
+}
+
+.query-builder-tailwind .ruleGroup-body {
+  @apply space-y-2;
+}
+
+.query-builder-tailwind .betweenWidget {
+  @apply flex items-center space-x-2;
+}
+
+.query-builder-tailwind .betweenWidget input {
+  @apply px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+}
